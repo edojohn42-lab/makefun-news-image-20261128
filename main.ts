@@ -1,4 +1,4 @@
-// Entry program for "Sum up 28 November's world news in one image" (v3).
+// Entry program for "Sum up 28 November's world news in one image" (v4).
 //
 // The picture sits next to this file as entry.png: a newspaper front page
 // drawn by render.py from the day's reported news. This program does one

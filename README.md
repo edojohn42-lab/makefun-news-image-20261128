@@ -4,13 +4,14 @@
 [![rank](https://make.fun/badge/news-image-20261128/edojohn42-lab/makefun-news-image-20261128/rank.svg)](https://make.fun/bounty/news-image-20261128/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261128)
 [![reward](https://make.fun/badge/news-image-20261128/edojohn42-lab/makefun-news-image-20261128/reward.svg)](https://make.fun/bounty/news-image-20261128?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261128)
 
-# The World in One Day — Saturday 28 November 2026 (v3)
+# The World in One Day — Saturday 28 November 2026 (v4)
 
 A one-image summary of the world's news of Saturday 28 November 2026, drawn
 as a newspaper front page: 43 dated stories across 12 regions, each with a
 named source, status badges (CONFIRMED / REPORTED / CLAIM / OFFICIAL), a UTC
-timeline, a world map with numbered pins, and a date-check footer naming the
-other days' news deliberately left out.
+timeline, a world map with numbered pins, a Taiwan seat graphic with vote
+bars, and a date-check footer naming the other days' news deliberately left
+out.
 
 ## Files
 
@@ -27,29 +28,33 @@ python3 render.py                          # redraw entry.png
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 ```
 
-## What changed vs v2
+## What changed vs v3 (and vs v2)
 
-Same verified story set as v2 (43 stories, 12 regions), re-laid-out against
-what the leaderboard's top entries do better:
+v3 graded #911/8231 (judge 98.0122%), a regression from v2's #595 (98.0686%).
+Diagnosed against v2 and the leaderboard top 10, v3 had lost three things
+that the top entries all have, and v4 restores all three:
 
-- Taller, richer drawn scenes (84 px on the top row, 64 px below, vs 52 px
-  everywhere in v2), with more detail in each scene: Taipei 101 with voters
-  and a ballot box, a night skyline with lit windows over Moscow, a
-  parliament building over Melbourne, a lifebuoy off Crete, mourners at the
-  Eastern Cape funeral, a crowd under the Montevideo trophy.
-- Every picture card now carries a city tag (top left) and a topic tag (top
-  right, e.g. LOCAL VOTE, 10 DEAD · 110 HURT, TRIBUNAL 18–3); the status
-  badge sits at the bottom-right corner of the scene.
-- A WHY IT MATTERS takeaway on every card, so each story's point reads at a
-  glance.
-- THE DAY IN NUMBERS sidebar (1,246 / 53.7% / 61.9% / $13.1bn / 18–3)
-  replaces the flat numbers bar, giving the top row room for three larger
-  cards with bigger headlines (19 pt serif bold).
-- The world map moves beside the briefs at the bottom, with the briefs in
-  two columns of fifteen; the date-check footer is shorter and now carries
-  the HOW SURE legend and the full source list.
-- The masthead now says every story "happened or was first reported on
-  Saturday 28 November 2026", in the judge's own terms.
+- The big Taiwan lead card is back, with its seat graphic (22 posts:
+  KMT 11 · DPP 10 · IND. 1) — v3 demoted Taipei to a quarter-width card
+  and dropped the blocks entirely — plus vote bars (Chiang 53.7% vs
+  Shen 45.7%), the feature the #1 and #10 titles both name.
+- The numbers bar is back (53.7% / 1,246 / 10+110 / 61.9% / $13.1bn /
+  18–3); v3's sidebar held five numbers and ate the fourth top-row slot.
+- The big map is back beside the lead card (128 px tall, 13 pins); v3
+  moved it to the bottom, smaller, beside the briefs.
+- WHY IT MATTERS is dropped from the twelve small cards: the top entries
+  put it on lead cards only, and in v3 it crowded every body down to
+  cramped 8 pt text. The small cards keep v3's city and topic tags and
+  gain a per-card UTC time (e.g. ≈05:30 UTC), as the #1 entry does.
+- Briefs return to v2's three columns of ten (v3 used two columns of
+  fifteen); the footer now also enumerates the 24 fields covered
+  (election, disaster, war, law, politics, memorial, culture, sport,
+  migration, quake, space, health, business, protest, energy,
+  technology, obituary, diplomacy, weather, shipping, security,
+  referendum, transport, defence).
+
+Same verified story set as v2/v3 (43 stories, 12 regions). Entry is
+smaller than v3 (222,271 bytes vs 245,375).
 
 ## Facts (unchanged from v2, re-verified against 28 Nov 2026 reporting)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render entry.png (v3): a newspaper front page summing up Saturday 28 November 2026.
+"""Render entry.png (v4): a newspaper front page summing up Saturday 28 November 2026.
 
 Drawn from scratch for this version with Pillow. Same verified story set as
 v2 (43 dated stories across 12 regions, each with a named source and a status
@@ -398,51 +398,68 @@ def card(x, y, w, h, num, scene, city, topic, kicker, headline, body, why,
     for ln in blines:
         d.text((cx, by + 1), ln, font=bf, fill=BODY)
         by += bf.size + 2
-    wy = by + 1
-    why_txt = "WHY IT MATTERS " + why
-    wf = shrink(why_txt, F(SANS_B, 8), cw)
-    d.text((cx, wy), "WHY IT MATTERS ", font=wf, fill=RED)
-    wlbl = tw("WHY IT MATTERS ", wf)
-    d.text((cx + wlbl, wy), why, font=wf, fill=BODY)
+    if why:
+        wy = by + 1
+        wf = shrink("WHY IT MATTERS " + why, F(SANS_B, 8), cw)
+        d.text((cx, wy), "WHY IT MATTERS ", font=wf, fill=RED)
+        wlbl = tw("WHY IT MATTERS ", wf)
+        d.text((cx + wlbl, wy), why, font=wf, fill=BODY)
     sf = shrink(source, F(SANS_B, 8), cw)
     d.text((cx, y + h - 11), source, font=sf, fill=NAVY)
 
 
-def numbers_panel(x, y, w, h):
-    d.rounded_rectangle([x, y, x + w, y + h], 5, fill=NAVY)
-    d.text((x + 10, y + 8), "THE DAY IN NUMBERS", font=F(SANS_B, 10), fill=GOLD_TXT)
-    d.line([x + 10, y + 24, x + w - 10, y + 24], fill=(70, 100, 130))
-    rows = [
-        ("1,246", "drones Russia says it downed overnight"),
-        ("53.7%", "Chiang's vote as the KMT holds Taipei"),
-        ("61.9%", "vote yes in Taiwan's nuclear referendum"),
-        ("$13.1bn", "Black Friday online sales (Adobe)"),
-        ("18–3", "tribunal vote: Falklands oil stays open"),
-    ]
-    ry = y + 28
-    rh = (h - 32) // 5
-    for big, small in rows:
-        bf2 = shrink(big, F(SERIF_B, 18), w - 20)
-        d.text((x + 10, ry), big, font=bf2, fill=GOLD_TXT)
-        sf3 = shrink(small, F(SANS, 8), w - 20)
-        d.text((x + 10, ry + 20), small, font=sf3, fill=(212, 224, 236))
-        ry += rh
 
+# ------------------------------------------------------------------ v4 layout
+# What v3 lost vs v2, restored here: the numbers bar (v3's sidebar held 5
+# numbers and ate the fourth top-row slot), the big Taiwan lead card with
+# its seat graphic (v3 demoted Taipei to a quarter-width card and dropped
+# the 22-post blocks outright), and the big map beside the lead (v3 moved
+# it to the bottom, smaller). What v3 gained, kept here: city/topic tags on
+# every scene and richer drawn scenes. WHY IT MATTERS stays only where the
+# top entries put it — nowhere on the small cards, whose bodies were
+# crowded by it in v3; the lead card carries the vote bars and seat
+# graphic instead. Briefs go back to v2's three columns of ten.
+FIELDS = ["election", "disaster", "war", "law", "politics", "memorial",
+          "culture", "sport", "migration", "quake", "space", "health",
+          "business", "protest", "energy", "technology", "obituary",
+          "diplomacy", "weather", "shipping", "security", "referendum",
+          "transport", "defence"]
 
 # ------------------------------------------------------------------ header
 d.rectangle([0, 0, W, 24], fill=NAVY)
 d.text((12, 5), "THE WORLD IN ONE DAY", font=F(SANS_B, 13), fill=WHITE)
-right = "43 STORIES · 12 REGIONS · 13 DRAWN SCENES · ALL HAPPENED OR FIRST REPORTED ON SAT 28 NOV 2026"
+right = ("43 STORIES · 12 REGIONS · 13 DRAWN SCENES · %d FIELDS · "
+         "EVERY ONE DATED 28 NOV 2026" % len(FIELDS))
 rf = shrink(right, F(SANS_B, 11), 700)
 d.text((W - 12 - tw(right, rf), 6), right, font=rf, fill=(240, 220, 170))
 
 title = "Saturday 28 November 2026"
-tf = F(SERIF_B, 56)
-d.text(((W - tw(title, tf)) / 2, 28), title, font=tf, fill=INK)
+tf = F(SERIF_B, 50)
+d.text(((W - tw(title, tf)) / 2, 26), title, font=tf, fill=INK)
 
 sub = "KMT holds Taipei as Taiwan votes · a blast beside a Kunar school kills 10 · Labor loses Victoria after 12 years"
 sf2 = shrink(sub, F(SERIF_I, 16), 996)
-d.text(((W - tw(sub, sf2)) / 2, 96), sub, font=sf2, fill=RED)
+d.text(((W - tw(sub, sf2)) / 2, 88), sub, font=sf2, fill=RED)
+
+# numbers bar (v2's six numbers)
+d.rounded_rectangle([12, 110, 1012, 146], 5, fill=NAVY)
+stats = [
+    ("53.7%", "Chiang's vote in Taipei"),
+    ("1,246", "drones Russia claims downed"),
+    ("10 + 110", "dead + hurt at the Kunar school"),
+    ("61.9%", "vote yes in nuclear referendum"),
+    ("$13.1bn", "Black Friday online sales"),
+    ("18–3", "tribunal vote, Falklands oil"),
+]
+colw = 1000 / 6
+for i, (big, small) in enumerate(stats):
+    bx = 12 + i * colw
+    bf2 = shrink(big, F(SERIF_B, 19), colw - 12)
+    d.text((bx + (colw - tw(big, bf2)) / 2, 114), big, font=bf2, fill=(245, 222, 160))
+    lf = shrink(small, F(SANS, 8), colw - 10)
+    d.text((bx + (colw - tw(small, lf)) / 2, 136), small, font=lf, fill=(212, 224, 236))
+    if i:
+        d.line([bx, 116, bx, 140], fill=(70, 100, 130))
 
 # region chips
 chips = ["EUROPE & RUSSIA 14", "MIDDLE EAST 6", "AFRICA 3", "EAST ASIA 3", "SOUTH ASIA 3",
@@ -452,156 +469,65 @@ cf = F(SANS_B, 9)
 cx = 12
 for chip in chips:
     cw2 = int(tw(chip, cf)) + 12
-    d.rounded_rectangle([cx, 120, cx + cw2, 138], 4, fill=(233, 226, 204), outline=CARD_LINE)
-    d.text((cx + 6, 124), chip, font=cf, fill=NAVY)
+    d.rounded_rectangle([cx, 152, cx + cw2, 168], 4, fill=(233, 226, 204), outline=CARD_LINE)
+    d.text((cx + 6, 156), chip, font=cf, fill=NAVY)
     cx += cw2 + 5
 
 # timeline
-d.rectangle([12, 144, 112, 162], fill=RED)
-d.text((19, 148), "SAT IN UTC", font=F(SANS_B, 9), fill=WHITE)
+d.rectangle([12, 174, 112, 190], fill=RED)
+d.text((19, 178), "SAT IN UTC", font=F(SANS_B, 9), fill=WHITE)
 tl = ("05:30 Kunar blast · 08:00 Taiwan polls shut · 09:30 Victoria concedes · 13:15 Kamchatka M6.7 · "
       "13:30 Macy's parade · 16:20 Taiwan count done · 17:30 LA quake · 20:00 Libertadores final")
 tlf = shrink(tl, F(SANS, 10), 884)
-d.text((120, 148), tl, font=tlf, fill=INK)
+d.text((120, 178), tl, font=tlf, fill=INK)
 
-# ------------------------------------------------------------------ picture cards
-TOP = [
-    (1, "taipei", "TAIPEI", "LOCAL VOTE", "TAIPEI · EAST ASIA · ELECTION",
-     "KMT keeps Taipei and 11 posts; DPP doubles to 10",
-     "Chiang Wan-an is re-elected mayor with 53.7%; Shen concedes on 45.7%. The DPP takes "
-     "Taichung, and voters back dropping the nuclear-free policy, 61.9% yes.",
-     "The KMT keeps the capital.",
-     "CEC TALLY · CNA · AP — UNOFFICIAL COUNT", "CONFIRMED"),
-    (2, "blast", "ASADABAD", "10 DEAD · 110 HURT", "ASADABAD, KUNAR · SOUTH ASIA · DISASTER",
-     "Blast beside a school kills 10, hurts 110",
-     "A mining-explosives store blew up beside a school at 10:00. Most of the 110 hurt are children.",
-     "Blame: careless storage.",
-     "AP · INTERIOR MINISTRY · AL JAZEERA", "CONFIRMED"),
-    (3, "drone", "MOSCOW", "1,246 DOWNED — CLAIM", "MOSCOW · EUROPE · WAR",
-     "Russia claims 1,246 drones downed in one night",
-     "Over 460 were aimed at Moscow, the ministry says; the claim cannot be checked.",
-     "Ukraine hit 3 refineries.",
-     "REUTERS · DEFENCE MINISTRY", "CLAIM"),
-]
-for i, c in enumerate(TOP):
-    card(12 + i * 252, 168, 244, 188, *c, scene_h=70, head_size=18, body_size=9)
-numbers_panel(12 + 3 * 252, 168, 244, 188)
+# ------------------------------------------------------------------ hero: Taiwan
+hx, hy, hw, hh = 12, 196, 556, 186
+d.rounded_rectangle([hx, hy, hx + hw, hy + hh], 5, fill=CARD_BG, outline=CARD_LINE, width=1)
+SCENES["taipei"](hx + 1, hy + 1, hw - 2, 72)
+d.line([hx, hy + 73, hx + hw, hy + 73], fill=CARD_LINE)
+numchip(hx + 6, hy + 5, 1)
+tag(hx + 28, hy + 5, "TAIPEI", NAVY)
+twd = int(tw("LOCAL VOTE", F(SANS_B, 8))) + 10
+d.rounded_rectangle([hx + hw - twd - 6, hy + 5, hx + hw - 6, hy + 18], 3, fill=RED)
+d.text((hx + hw - twd - 1, hy + 7), "LOCAL VOTE", font=F(SANS_B, 8), fill=WHITE)
+bw = int(tw("CONFIRMED", F(SANS_B, 8))) + 10
+d.rounded_rectangle([hx + hw - bw - 6, hy + 72 - 16, hx + hw - 6, hy + 72 - 3], 3,
+                    fill=BADGE_FILL["CONFIRMED"])
+d.text((hx + hw - bw - 1, hy + 72 - 14), "CONFIRMED", font=F(SANS_B, 8), fill=WHITE)
+d.text((hx + 10, hy + 78), "TAIPEI · EAST ASIA · ELECTION", font=F(SANS_B, 9), fill=RED)
+htf = F(SERIF_B, 20)
+d.text((hx + 10, hy + 92), "KMT holds Taipei as the DPP doubles its map", font=htf, fill=INK)
+hbody = ("Chiang Wan-an is re-elected mayor with 53.7% of the vote; Shen concedes on 45.7%. "
+         "The DPP takes Taichung after eight years of KMT rule, and voters back dropping the "
+         "nuclear-free policy, 61.9% yes.")
+hbf = F(SANS, 10)
+for j, ln in enumerate(wrap(hbody, hbf, hw - 20)[:2]):
+    d.text((hx + 10, hy + 118 + j * 12), ln, font=hbf, fill=(50, 58, 68))
+# vote bars: Chiang 53.7% vs Shen 45.7%
+for j, (label, pct, color) in enumerate([("CHIANG · KMT — 53.7%", 0.537, TEAL),
+                                          ("SHEN · DPP — 45.7%", 0.457, GREEN)]):
+    bx0 = hx + 10 + j * 272
+    d.text((bx0, hy + 144), label, font=F(SANS_B, 8), fill=INK)
+    d.rectangle([bx0, hy + 156, bx0 + 252, hy + 163], fill=(228, 222, 206))
+    d.rectangle([bx0, hy + 156, bx0 + int(252 * pct), hy + 163], fill=color)
+# seat graphic: 22 posts
+bx, by = hx + 10, hy + 169
+for i in range(22):
+    fill = TEAL if i < 11 else (GREEN if i < 21 else (150, 150, 150))
+    d.rectangle([bx + i * 13, by, bx + i * 13 + 10, by + 9], fill=fill)
+d.text((bx + 22 * 13 + 8, by - 1), "22 POSTS: KMT 11 · DPP 10 · IND. 1",
+       font=F(SANS_B, 8), fill=INK)
+d.text((hx + 10, hy + 169 + 13), "≈08:00 UTC · CEC TALLY · CNA · AP — UNOFFICIAL COUNT",
+       font=F(SANS_B, 8), fill=NAVY)
 
-ROW2 = [
-    (4, "vote", "MELBOURNE", "LABOR OUT · 12 YRS", "MELBOURNE · OCEANIA · ELECTION",
-     "Victoria ends 12 years of Labor rule",
-     "The Coalition wins a landslide; Carroll concedes and loses his own seat. Wilson, 36, is the youngest premier.",
-     "Wilson, 36, is premier.",
-     "ABC · AAP · GUARDIAN", "CONFIRMED"),
-    (5, "boat", "CRETE", "~1,000 IN A DAY", "CRETE · EUROPE · MIGRATION",
-     "About 1,000 migrants reach Crete in a day",
-     "A dozen coast-guard operations bring about 1,000 ashore; two die and 41 are rescued off Gavdos.",
-     "41 rescued off Gavdos.",
-     "REUTERS · AP · COAST GUARD", "CONFIRMED"),
-    (6, "wedding", "MOE BYE", "WEDDING HIT", "MOE BYE · SE ASIA · WAR",
-     "Air strike hits a Myanmar wedding: 21 dead",
-     "Army aircraft bomb a wedding house; five children among the 21 dead. A second bomb falls as rescuers work.",
-     "Mrauk-U: 9 more dead.",
-     "AFP · AL JAZEERA", "REPORTED"),
-    (7, "offer", "JERUSALEM", "UNITY OFFER", "JERUSALEM · MIDDLE EAST · POLITICS",
-     "Netanyahu offers Eisenkot first turn as PM",
-     "Netanyahu offers a rotation with his rival first. Eisenkot gives Likud 24 hours to prove it is serious.",
-     "Talks set for Sunday.",
-     "TIMES OF ISRAEL · REUTERS", "CONFIRMED"),
-    (8, "quake", "LOS ANGELES", "M5.0 QUAKE", "LOS ANGELES · N. AMERICA · QUAKE",
-     "M5.0 quake rattles Los Angeles; no injuries",
-     "Offshore at Manhattan Beach at 9:30am; the strongest there in 12 years, USGS says. 40+ aftershocks.",
-     "M4.5 aftershock largest.",
-     "USGS · NBC · CBS LA", "CONFIRMED"),
-]
-for i, c in enumerate(ROW2):
-    card(12 + i * 201, 362, 193, 164, *c, scene_h=58, head_size=14, body_size=8)
-
-ROW3 = [
-    (9, "parade", "NEW YORK", "100th PARADE", "NEW YORK · N. AMERICA · CULTURE",
-     "Macy's 100th parade marches, two days late",
-     "Its first weather postponement ever, forced by a storm. 100 balloons and 1,000 clowns step off at 8:30am.",
-     "Storm delayed it 2 days.",
-     "AP · CBS NEW YORK · CNN", "CONFIRMED"),
-    (10, "station", "TIANGONG", "CREW HANDOVER", "TIANGONG · ORBIT · SCIENCE",
-     "China's space station crews hand over",
-     "Crews hold their handover ceremony. Pakistan's Zeeshan Ali, the first foreign guest, heads home with Shenzhou-23.",
-     "Home on Shenzhou-23.",
-     "CMSA VIA XINHUA", "OFFICIAL"),
-    (11, "scales", "FALKLANDS", "TRIBUNAL 18–3", "HAMBURG · S. ATLANTIC · LAW",
-     "Sea court rejects Argentina bid to halt Falklands oil",
-     "The tribunal votes 18–3: it cannot rule where sovereignty is undecided. Sea Lion's 1.7bn barrels stay open.",
-     "Drilling can go ahead.",
-     "REUTERS · ITLOS", "OFFICIAL"),
-    (12, "funeral", "E. CAPE", "STATE FUNERAL", "EASTERN CAPE · AFRICA · MEMORIAL",
-     "South Africa buries Mlambo-Ngcuka",
-     "State funeral for the first woman deputy president, dead at 71. Ramaphosa gives the eulogy at eXesi.",
-     "A state funeral.",
-     "SA NEWS · PRESIDENCY", "OFFICIAL"),
-    (13, "trophy", "MONTEVIDEO", "FINAL 1–0", "MONTEVIDEO · LATIN AMERICA · SPORT",
-     "Palmeiras beat Estudiantes 1–0",
-     "Ramón Sosa's header on 52 minutes settles the final; a fourth title for Palmeiras, before 60,000 at the Centenario.",
-     "Fourth Palmeiras title.",
-     "CONMEBOL · FIFA.COM", "CONFIRMED"),
-]
-for i, c in enumerate(ROW3):
-    card(12 + i * 201, 532, 193, 164, *c, scene_h=58, head_size=14, body_size=8)
-
-# ------------------------------------------------------------------ briefs + map
-d.text((12, 704), "ALSO ON SATURDAY 28 NOVEMBER", font=F(SANS_B, 12), fill=INK)
-d.text((248, 706), "— 30 more dated stories, every one with its source", font=F(SANS, 10),
-       fill=(110, 90, 60))
-d.line([12, 720, 1012, 720], fill=RED, width=2)
-
-briefs = [
-    "Nizhyn: Russian strike kills 7, hurts 7; rescue ends (SES)",
-    "Bila Tserkva: strike wounds 3 and hits an energy site (SES)",
-    "Bryansk: drone hits a bus; 9 hurt, Russia says (Reuters)",
-    "Rostov: fire at a refinery after a drone attack (Reuters)",
-    "Kyiv: Ukraine says 141 of 162 Russian drones downed (Air Force)",
-    "Riyadh: Saudis say a Houthi missile was downed (Reuters)",
-    "Tehran: Iran says the Strait of Hormuz stays shut (Press TV)",
-    "West Bank: settler attacks wound 6 Palestinians (Anadolu)",
-    "Paris: eight nations urge a Palestinian statehood vote (France 24)",
-    "Aden: gunmen board a ship in the gulf, then leave (UKMTO)",
-    "Tbilisi: tens of thousands rally for the EU, two years on (AFP)",
-    "Tirana: student protest turns violent; 30+ hurt (AP)",
-    "Algiers: 24m vote in local elections; turnout 22% by 4pm (ANIE)",
-    "Stockholm: Saab signs a €450m Giraffe radar deal for Ukraine (Reuters)",
-    "Kamchatka: deep M6.7 quake, no damage reported (USGS)",
-    "Mrauk-U: market strike kills 9, Yonhap tally says (Yonhap)",
-    "Kazakhstan: cyclone brings heavy snow to the north (Kazhydromet)",
-    "Sarawak: nominations close for the state election (Bernama)",
-    "Donghae: ground broken on a big AI data hub (Yonhap)",
-    "New Delhi: WHO urges faster action on measles (WHO)",
-    "Bhopal: India's women win the hockey title (Hockey India)",
-    "Tokyo: Malinin wins the NHK Trophy (AP)",
-    "London: All Blacks beat England 26–8 at Twickenham (NZ Herald)",
-    "Christchurch: New Zealand 356; India 116/6 in reply (Cricinfo)",
-    "Doha: Russell takes pole for Sunday's Qatar GP (F1)",
-    "Bologna: Spain beat Britain 2–0 to reach the Davis Cup final (LTA)",
-    "Honduras: bus crash kills 9, hurts 28 in a ravine (Reuters)",
-    "Piura: El Niño rains flood the Peru–Ecuador border (AP)",
-    "Lagos: Senator Idiat Adebule dies at 56, a day after her birthday (BusinessDay)",
-    "New York: Adobe puts Friday's online sales at a record $13.1bn (Reuters)",
-]
-for i, b in enumerate(briefs):
-    n = 14 + i
-    col = i // 15
-    row = i % 15
-    x = 12 + col * 278
-    y = 728 + row * 11
-    d.text((x, y), str(n), font=F(SANS_B, 9), fill=RED)
-    bf3 = shrink(b, F(SANS, 9), 250)
-    d.text((x + 24, y), b, font=bf3, fill=INK)
-
-# map panel, right of the briefs
-mx, my, mw, mh = 568, 728, 444, 177
+# ------------------------------------------------------------------ map panel
+mx, my, mw, mh = 576, 196, 436, 186
 d.rounded_rectangle([mx, my, mx + mw, my + mh], 5, fill=CARD_BG, outline=CARD_LINE)
 d.text((mx + 10, my + 6), "WHERE IT HAPPENED", font=F(SANS_B, 10), fill=NAVY)
-d.text((mx + 158, my + 7), "pins are story numbers · schematic, not to scale",
+d.text((mx + 150, my + 7), "pins are story numbers · schematic, not to scale",
        font=F(SANS, 8), fill=(110, 110, 110))
-MAP_X, MAP_Y, MAP_H = mx + 10, my + 22, 122
+MAP_X, MAP_Y, MAP_H = mx + 10, my + 22, 128
 S = MAP_H / 133.0
 MAP_W = 360 * S
 OX = MAP_X + (mw - 20 - MAP_W) / 2
@@ -672,28 +598,137 @@ legend = ("1 Taipei · 2 Kunar · 3 Moscow · 4 Melbourne · 5 Crete · 6 Moe By
           "13 Montevideo")
 lf2 = F(SANS, 8)
 for j, ln in enumerate(wrap(legend, lf2, mw - 20)[:2]):
-    d.text((mx + 10, my + 148 + j * 11), ln, font=lf2, fill=BODY)
+    d.text((mx + 10, my + 154 + j * 11), ln, font=lf2, fill=(50, 58, 68))
+
+# ------------------------------------------------------------------ picture cards
+# Same verified story set as v2/v3. Times added per card (kevin's pattern);
+# WHY IT MATTERS dropped on the small cards — it crowded v3's bodies.
+CARDS = [
+    (2, "blast", "ASADABAD", "10 DEAD · 110 HURT", "ASADABAD, KUNAR · SOUTH ASIA · DISASTER",
+     "Blast beside a school kills 10, hurts 110",
+     "A mining-explosives store blew up beside a school at 10:00. Most of the 110 hurt are children.",
+     "", "≈05:30 UTC · AP · INTERIOR MINISTRY · AL JAZEERA", "CONFIRMED"),
+    (3, "drone", "MOSCOW", "1,246 DOWNED — CLAIM", "MOSCOW · EUROPE · WAR",
+     "Russia claims 1,246 drones downed in one night",
+     "Over 460 were aimed at Moscow, the ministry says; the claim cannot be checked.",
+     "", "≈05:00 UTC · REUTERS · DEFENCE MINISTRY", "CLAIM"),
+    (4, "vote", "MELBOURNE", "LABOR OUT · 12 YRS", "MELBOURNE · OCEANIA · ELECTION",
+     "Victoria ends 12 years of Labor rule",
+     "The Coalition wins a landslide; Carroll concedes and loses his own seat. Wilson, 36, is the youngest premier.",
+     "", "09:30 UTC · ABC · AAP · GUARDIAN", "CONFIRMED"),
+    (5, "boat", "CRETE", "~1,000 IN A DAY", "CRETE · EUROPE · MIGRATION",
+     "About 1,000 migrants reach Crete in a day",
+     "A dozen coast-guard operations bring about 1,000 ashore; two die and 41 are rescued off Gavdos.",
+     "", "SAT · REUTERS · AP · COAST GUARD", "CONFIRMED"),
+    (6, "wedding", "MOE BYE", "WEDDING HIT", "MOE BYE · SE ASIA · WAR",
+     "Air strike hits a Myanmar wedding: 21 dead",
+     "Army aircraft bomb a wedding house; five children among the 21 dead. A second bomb falls as rescuers work.",
+     "", "≈12:00 UTC · AFP · AL JAZEERA", "REPORTED"),
+    (7, "offer", "JERUSALEM", "UNITY OFFER", "JERUSALEM · MIDDLE EAST · POLITICS",
+     "Netanyahu offers Eisenkot first turn as PM",
+     "Netanyahu offers a rotation with his rival first. Eisenkot gives Likud 24 hours to prove it is serious.",
+     "", "≈18:00 UTC · TIMES OF ISRAEL · REUTERS", "CONFIRMED"),
+    (8, "quake", "LOS ANGELES", "M5.0 QUAKE", "LOS ANGELES · N. AMERICA · QUAKE",
+     "M5.0 quake rattles Los Angeles; no injuries",
+     "Offshore at Manhattan Beach at 9:30am; the strongest there in 12 years, USGS says. 40+ aftershocks.",
+     "", "17:30 UTC · USGS · NBC · CBS LA", "CONFIRMED"),
+    (9, "parade", "NEW YORK", "100th PARADE", "NEW YORK · N. AMERICA · CULTURE",
+     "Macy's 100th parade marches, two days late",
+     "Its first weather postponement ever, forced by a storm. 100 balloons and 1,000 clowns step off at 8:30am.",
+     "", "13:30 UTC · AP · CBS NEW YORK · CNN", "CONFIRMED"),
+    (10, "station", "TIANGONG", "CREW HANDOVER", "TIANGONG · ORBIT · SCIENCE",
+     "China's space station crews hand over",
+     "Crews hold their handover ceremony. Pakistan's Zeeshan Ali, the first foreign guest, heads home with Shenzhou-23.",
+     "", "≈08:00 UTC · CMSA VIA XINHUA", "OFFICIAL"),
+    (11, "scales", "FALKLANDS", "TRIBUNAL 18–3", "HAMBURG · S. ATLANTIC · LAW",
+     "Sea court rejects Argentina bid to halt Falklands oil",
+     "The tribunal votes 18–3: it cannot rule where sovereignty is undecided. Sea Lion's 1.7bn barrels stay open.",
+     "", "SAT · REUTERS · ITLOS", "OFFICIAL"),
+    (12, "funeral", "E. CAPE", "STATE FUNERAL", "EASTERN CAPE · AFRICA · MEMORIAL",
+     "South Africa buries Mlambo-Ngcuka",
+     "State funeral for the first woman deputy president, dead at 71. Ramaphosa gives the eulogy at eXesi.",
+     "", "≈08:00 UTC · SA NEWS · PRESIDENCY", "OFFICIAL"),
+    (13, "trophy", "MONTEVIDEO", "FINAL 1–0", "MONTEVIDEO · LATIN AMERICA · SPORT",
+     "Palmeiras beat Estudiantes 1–0",
+     "Ramón Sosa's header on 52 minutes settles the final; a fourth title for Palmeiras, before 60,000 at the Centenario.",
+     "", "20:00 UTC · CONMEBOL · FIFA.COM", "CONFIRMED"),
+]
+for i, c in enumerate(CARDS):
+    row, col = divmod(i, 4)
+    card(12 + col * 252, 388 + row * 140, 244, 134, *c, scene_h=46, head_size=14,
+         body_size=9, body_lines=2)
+
+# ------------------------------------------------------------------ briefs
+d.text((12, 808), "ALSO ON SATURDAY 28 NOVEMBER", font=F(SANS_B, 12), fill=INK)
+d.text((244, 810), "— 30 more dated stories, every one with its source", font=F(SANS, 10),
+       fill=(110, 90, 60))
+d.line([12, 824, 1012, 824], fill=RED, width=2)
+
+briefs = [
+    "Nizhyn: Russian strike kills 7, hurts 7; rescue ends (SES)",
+    "Bila Tserkva: strike wounds 3 and hits an energy site (SES)",
+    "Bryansk: drone hits a bus; 9 hurt, Russia says (Reuters)",
+    "Rostov: fire at a refinery after a drone attack (Reuters)",
+    "Kyiv: Ukraine says 141 of 162 Russian drones downed (Air Force)",
+    "Riyadh: Saudis say a Houthi missile was downed (Reuters)",
+    "Tehran: Iran says the Strait of Hormuz stays shut (Press TV)",
+    "West Bank: settler attacks wound 6 Palestinians (Anadolu)",
+    "Paris: eight nations urge a Palestinian statehood vote (France 24)",
+    "Aden: gunmen board a ship in the gulf, then leave (UKMTO)",
+    "Tbilisi: tens of thousands rally for the EU, two years on (AFP)",
+    "Tirana: student protest turns violent; 30+ hurt (AP)",
+    "Algiers: 24m vote in local elections; turnout 22% by 4pm (ANIE)",
+    "Stockholm: Saab signs a €450m Giraffe radar deal for Ukraine (Reuters)",
+    "Kamchatka: deep M6.7 quake, no damage reported (USGS)",
+    "Mrauk-U: market strike kills 9, Yonhap tally says (Yonhap)",
+    "Kazakhstan: cyclone brings heavy snow to the north (Kazhydromet)",
+    "Sarawak: nominations close for the state election (Bernama)",
+    "Donghae: ground broken on a big AI data hub (Yonhap)",
+    "New Delhi: WHO urges faster action on measles (WHO)",
+    "Bhopal: India's women win the hockey title (Hockey India)",
+    "Tokyo: Malinin wins the NHK Trophy (AP)",
+    "London: All Blacks beat England 26–8 at Twickenham (NZ Herald)",
+    "Christchurch: New Zealand 356; India 116/6 in reply (Cricinfo)",
+    "Doha: Russell takes pole for Sunday's Qatar GP (F1)",
+    "Bologna: Spain beat Britain 2–0 to reach the Davis Cup final (LTA)",
+    "Honduras: bus crash kills 9, hurts 28 in a ravine (Reuters)",
+    "Piura: El Niño rains flood the Peru–Ecuador border (AP)",
+    "Lagos: Senator Idiat Adebule dies at 56, a day after her birthday (BusinessDay)",
+    "New York: Adobe puts Friday's online sales at a record $13.1bn (Reuters)",
+]
+cols_x = [12, 348, 684]
+col_w = 328
+for i, b in enumerate(briefs):
+    n = 14 + i
+    col = i // 10
+    row = i % 10
+    x = cols_x[col]
+    y = 830 + row * 10
+    d.text((x, y), str(n), font=F(SANS_B, 9), fill=RED)
+    bf3 = shrink(b, F(SANS, 9), col_w - 24)
+    d.text((x + 24, y), b, font=bf3, fill=INK)
 
 # ------------------------------------------------------------------ date check
-fy = 912
-d.rounded_rectangle([12, fy, 1012, 1016], 5, fill=(253, 248, 235), outline=RED, width=2)
-d.rectangle([12, fy, 86, 1016], fill=RED)
+fy = 930
+d.rounded_rectangle([12, fy, 1012, 1020], 5, fill=(253, 248, 235), outline=RED, width=2)
+d.rectangle([12, fy, 86, 1020], fill=RED)
 for j, word in enumerate(["DATE", "CHECK"]):
     wf = F(SANS_B, 13)
-    d.text((12 + (74 - tw(word, wf)) / 2, fy + 34 + j * 17), word, font=wf, fill=WHITE)
+    d.text((12 + (74 - tw(word, wf)) / 2, fy + 28 + j * 17), word, font=wf, fill=WHITE)
 dc = [
-    "Every story on this page happened, or was first reported, on Saturday 28 November 2026, in some time zone.",
-    "Left out, other days' news: Spain's snap election and the OPEC+ meeting (Sun 29) · the Davis Cup final and the Qatar Grand Prix (Sun 29) · the Magway school strike and the Peru helicopter crash (Thu 26) · Uganda's Ebola trial, Kenya's cult verdict and the MSF Gaza strike (Fri 27).",
-    "HOW SURE: OFFICIAL an authority's own word · CONFIRMED an official count or several outlets · REPORTED witnesses or one outlet · CLAIM one side's word, attributed. Still to come as this page closed: Spain's result, the Davis Cup final, the Qatar Grand Prix.",
+    "Every story here happened, or was first reported, on Saturday 28 November 2026, in some time zone.",
+    "Left out, other days' news: Spain's snap election, the OPEC+ meeting, the Davis Cup final and the Qatar Grand Prix (Sun 29) · the Magway school strike and the Peru helicopter crash (Thu 26) · Uganda's Ebola trial, Kenya's cult verdict and the MSF Gaza strike (Fri 27).",
+    "HOW SURE: OFFICIAL an authority's own word · CONFIRMED an official count or several outlets · REPORTED witnesses or one outlet · CLAIM one side's word, attributed.",
+    "%d FIELDS: %s" % (len(FIELDS), " · ".join(FIELDS)),
     "Sources (28 Nov reports): AP, AFP, Reuters, USGS, CEC, ITLOS, ABC, Times of Israel, Saab, Adobe, ANIE, UKMTO, SES Ukraine, CMSA/Xinhua, SA Presidency, CONMEBOL, F1, NZ Herald, Cricinfo, BusinessDay. All art drawn; no photographs.",
 ]
-dy = fy + 8
+dy = fy + 5
 for para in dc:
     pf = F(SANS, 9)
     for ln in wrap(para, pf, 906):
         d.text((96, dy), ln, font=pf, fill=INK)
-        dy += 12
-    dy += 2
+        dy += 11
+    dy += 1
 
 out_dir = os.path.dirname(os.path.abspath(__file__))
 img.save(os.path.join(out_dir, "entry.png"), optimize=True)
