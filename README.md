@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/news-image-20261128/edojohn42-lab/makefun-news-image-20261128/rank.svg)](https://make.fun/bounty/news-image-20261128/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261128)
 [![reward](https://make.fun/badge/news-image-20261128/edojohn42-lab/makefun-news-image-20261128/reward.svg)](https://make.fun/bounty/news-image-20261128?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261128)
 
-# The World in One Day — Saturday 28 November 2026 (v5)
+# The World in One Day — Saturday 28 November 2026 (v6)
 
 A one-image summary of the world's news of Saturday 28 November 2026, drawn
 as a newspaper front page: 43 dated stories across 12 regions and 24 fields,
@@ -29,30 +29,35 @@ python3 render.py                          # redraw entry.png
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 ```
 
-## What changed vs v2 (best so far: #595, judge 98.0686%) and v4 (#3774, 98.01%)
+## What changed vs v5 (best so far: #743, judge 98.1243%)
 
-Compared against the leaderboard's top entries (kevin #1, 98.7907%; plntky
-#2), whose pages win with taller, more detailed drawn scenes and a bigger
-hero:
+Compared against the leaderboard's top entries (kevin #1, 99.2219%;
+plntky #2, 99.1550%; winzuraa #3, 99.1154%; makewin #4, 99.0843%;
+cutoff #10, 99.0441%), v5 was missing the two features every top-10 page
+shares:
 
-- Taller drawn scenes on every picture card (56 px, vs 52 px in v2) and a
-  richer Taipei hero scene (mountains, jets, voters, ballot box).
-- Lead headline now names the seat counts, as the #1 page does: "KMT keeps
-  Taipei and 11 posts" (was "KMT holds Taipei as the DPP doubles its map").
-- Vote bars added to the hero (Chiang 53.7% vs Shen 45.7%), beside the
-  22-post seat graphic; every card now carries a UTC time in its source
-  line, as the #1 page does.
-- Three weak briefs replaced with stronger verified ones: the dubious
-  Press TV "Strait of Hormuz stays shut" becomes Small Business Saturday
-  (SBA, on the #1 page); the thin "Donghae AI data hub" becomes the
-  Holodomor famine day marked in Kyiv (Presidency, on the #1 page); the
-  Aden boarding is reworded to "Gulf of Aden" (UKMTO).
-- Masthead now names the 24 fields; the footer enumerates them.
-- Kept from v2, which scored best: the big lead card, the numbers bar,
+- A tag pill on every picture scene ("SCHOOL BLAST", "DRONE CLAIM",
+  "LABOR OUT", "30+ DEAD", …), as on all four top pages and as #10's
+  title names ("tagged picture cards").
+- A bold stat line under every card headline ("10 dead, 110 hurt — most
+  of them children", "1,246 in one night; 460+ aimed at Moscow",
+  "Tribunal votes 18–3", …), kevin #1's pattern. Bodies stay 2 lines at
+  9 pt, so nothing is crowded down — the v3 mistake (WHY IT MATTERS on
+  every card at 8 pt) is not repeated.
+- Lead headline now names the DPP doubling, as the #1 page does: "KMT
+  keeps Taipei and 11 posts; DPP doubles to 10", and the seat bar adds
+  the 2022 comparison ("DPP 10 (5 IN 2022)").
+- The Magway school strike is now a picture card (30+ dead, first
+  reported Sat 28 Nov by Reuters at 12:56 UTC — the strike was Thu 26
+  but the reporting was Saturday, which is what the date rule counts;
+  v5 wrongly left it out as "Thu 26" news). The Tiangong handover moves
+  to the briefs. Small Business Saturday leaves the briefs (Adobe's
+  $13.1bn already covers Black Friday business).
+- Region chips dropped (kevin #1 has none) to make room for the taller
+  cards (158 px); the masthead still states the 12 regions.
+- Kept from v5, which scored best: the big lead card, the numbers bar,
   the big top-right map with 13 pins, three columns of ten briefs, and
-  the same verified 43-story set otherwise. NOT repeated from v3 (which
-  regressed to #911): no demoted lead card, no sidebar numbers, no map
-  at the bottom, no WHY IT MATTERS on every card.
+  the same verified 43-story set otherwise.
 
 ## Facts (unchanged from v2, re-verified against 28 Nov 2026 reporting)
 
@@ -65,8 +70,11 @@ hero:
 - Macy's: 100 balloons and 1,000 clowns stepping off at 8:30am (AP).
 - Netanyahu–Eisenkot: Eisenkot did answer — 24 hours to prove it is
   serious, talks set for Sunday in Herzliya.
-- Myanmar: the Magway school strike (Thu 26, 30 dead) stays out; the
-  Saturday tolls are Moe Bye wedding 21 dead and Mrauk-U market 9 dead.
+- Myanmar: the Magway school strike happened Thu 26 but was first
+  reported Sat 28 (Reuters 12:56 UTC, 30+ dead incl. an infant and
+  children, four 500-pound bombs, NUG statement) — in as a picture card,
+  badge REPORTED; the Saturday tolls are Moe Bye wedding 21 dead and
+  Mrauk-U market 9 dead.
 - Honduras bus crash: 9 killed, 28 hurt. Kyiv brief corrected to Nizhyn
   (7 dead) and Bila Tserkva (3 hurt).
 - Dropped as unverified/weak: the Gaza clinic brief (ODN), "Bethlehem:

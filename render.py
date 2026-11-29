@@ -1,22 +1,28 @@
 #!/usr/bin/env python3
-"""Render entry.png (v5): a newspaper front page summing up Saturday 28 November 2026.
+"""Render entry.png (v6): a newspaper front page summing up Saturday 28 November 2026.
 
 Drawn from scratch for this version with Pillow. Every story was checked
 against reporting of 28 November 2026 (Reuters, AP, AFP, USGS, CEC, ITLOS,
 ABC, Times of Israel and others); each item carries its source, a UTC time
 and a status badge. Layout is this entry's own: masthead, date headline, red
-subhead, numbers bar, region chips, UTC timeline, a hero Taiwan card with
-seat graphic and vote bars beside a world map, twelve picture cards with
-taller drawn scenes, thirty dated briefs, and a date-check footer naming the
+subhead, numbers bar, UTC timeline, a hero Taiwan card with seat graphic and
+vote bars beside a world map, thirteen picture cards with tagged scenes and
+bold stat lines, thirty dated briefs, and a date-check footer naming the
 other days' news left out on purpose.
 
-v5 vs v2 (best version so far, #595, judge 98.0686%) and v4 (#3774, 98.01%):
-kevin's #1 page wins with taller, more detailed drawn scenes and a bigger
-hero, so the scenes here grow (56 px on cards, richer hero), the lead
-headline names the seat counts, and three weak briefs are replaced with
-stronger verified ones (Small Business Saturday, Holodomor day). The v2
-skeleton that scored best is otherwise kept: big lead card, seat graphic,
-numbers bar, big top-right map, three columns of briefs.
+v6 vs v5 (best so far, #743, judge 98.1243%) and the top 10 (cutoff
+99.0441%): the #1 page (kevin, 99.2219%) wins with tagged picture scenes,
+a bold stat line under every card headline, and a bigger hero headline
+naming the DPP's doubling to 10 posts — v5 had none of the tags or stat
+lines, and its hero headline stopped at "11 posts". v6 adds a tag pill and
+a bold stat line to every picture card (bodies stay 2 lines at 9 pt, so
+nothing is crowded down — the v3 mistake), makes the hero headline name
+the DPP doubling with the 2022 comparison on the seat bar, and swaps in
+the Magway school strike (30+ dead, first reported Sat 28 Nov by Reuters
+at 12:56 UTC — v5 wrongly left it out as "Thu 26" news; the strike was
+Thu but the reporting was Saturday, which is what the date rule counts)
+for the Tiangong handover, which moves to the briefs. Region chips are
+dropped (kevin #1 has none) to make room for the taller cards.
 """
 import math
 import os
@@ -247,18 +253,25 @@ def scene_parade(x, y, w, h):
     d.line([x + 161, y + 26, x + 161, y + h - 4], fill=INK, width=1)
 
 
-def scene_station(x, y, w, h):
-    d.rectangle([x, y, x + w, y + h], fill=(16, 22, 42))
-    for sx, sy in [(14, 6), (58, 12), (148, 5), (198, 14), (108, 8), (180, 26)]:
-        d.ellipse([x + sx, y + sy, x + sx + 2, y + sy + 2], fill=WHITE)
-    cy = y + h // 2
-    d.rectangle([x + w // 2 - 16, cy - 6, x + w // 2 + 16, cy + 6], fill=(208, 214, 222))  # module
-    d.rectangle([x + w // 2 - 52, cy - 9, x + w // 2 - 20, cy + 9], fill=(68, 108, 178))  # panels
-    d.rectangle([x + w // 2 + 20, cy - 9, x + w // 2 + 52, cy + 9], fill=(68, 108, 178))
-    for gx in range(w // 2 - 48, w // 2 - 24, 8):
-        d.line([x + gx, cy - 9, x + gx, cy + 9], fill=(38, 68, 118), width=1)
-        d.line([x + gx + 72, cy - 9, x + gx + 72, cy + 9], fill=(38, 68, 118), width=1)
-    d.arc([x + 18, y + h - 16, x + w - 18, y + h + 14], 180, 360, fill=(88, 158, 218), width=2)  # earth
+def scene_magway(x, y, w, h):
+    d.rectangle([x, y, x + w, y + h], fill=(233, 224, 200))
+    # two jets crossing the sky
+    for jx, jy in [(x + 20, y + 8), (x + w - 66, y + 12)]:
+        d.polygon([(jx, jy), (jx + 18, jy + 3), (jx, jy + 6)], fill=(88, 88, 88))
+    d.polygon([(x + 60, y + h), (x + 110, y + 10), (x + 160, y + h)], fill=(196, 198, 180))
+    # monastery with tiered roof, left
+    d.rectangle([x + 14, y + h - 26, x + 66, y + h - 4], fill=(186, 148, 108))
+    d.polygon([(x + 10, y + h - 26), (x + 40, y + h - 38), (x + 70, y + h - 26)], fill=(138, 78, 58))
+    d.polygon([(x + 18, y + h - 38), (x + 40, y + h - 46), (x + 62, y + h - 38)], fill=(138, 78, 58))
+    # school building, right, with smoke
+    d.rectangle([x + 130, y + h - 24, x + 196, y + h - 4], fill=(194, 162, 108))
+    d.polygon([(x + 126, y + h - 24), (x + 163, y + h - 36), (x + 200, y + h - 24)],
+              fill=(148, 82, 58))
+    d.ellipse([x + 150, y + 4, x + 168, y + 16], fill=(220, 208, 184))  # smoke
+    d.ellipse([x + 164, y + 10, x + 184, y + 24], fill=(208, 194, 168))
+    d.rectangle([x + w - 34, y + h - 16, x + w - 6, y + h - 4], fill=WHITE, outline=INK)  # aid box
+    d.rectangle([x + w - 25, y + h - 14, x + w - 22, y + h - 6], fill=RED)
+    d.rectangle([x + w - 24, y + h - 13, x + w - 16, y + h - 7], fill=RED)
 
 
 def scene_scales(x, y, w, h):
@@ -308,31 +321,44 @@ SCENES = {
     "taipei": scene_taipei, "blast": scene_blast, "drone": scene_drone,
     "vote": scene_vote, "boat": scene_boat, "wedding": scene_wedding,
     "offer": scene_offer, "quake": scene_quake, "parade": scene_parade,
-    "station": scene_station, "scales": scene_scales,
+    "magway": scene_magway, "scales": scene_scales,
     "funeral": scene_funeral, "trophy": scene_trophy,
 }
 
 
 # ------------------------------------------------------------------ cards
-def card(x, y, w, h, num, scene, kicker, headline, body, source, mark):
+def tag(x, y, label):
+    f = F(SANS_B, 8)
+    w = int(tw(label, f)) + 10
+    d.rounded_rectangle([x, y, x + w, y + 13], 3, fill=INK)
+    d.text((x + 5, y + 2), label, font=f, fill=WHITE)
+    return w
+
+
+def card(x, y, w, h, num, scene, taglabel, kicker, headline, stat, body, source, mark):
     d.rounded_rectangle([x, y, x + w, y + h], 5, fill=CARD_BG, outline=CARD_LINE, width=1)
-    sh = 56  # taller scenes than v2's 52, following the #1 page
+    sh = 56  # scenes stay tall, following the #1 page
     SCENES[scene](x + 1, y + 1, w - 2, sh)
     d.line([x, y + sh + 1, x + w, y + sh + 1], fill=CARD_LINE)
     numchip(x + 6, y + 5, num)
+    twd = int(tw(taglabel, F(SANS_B, 8))) + 10
+    tag(x + w - twd - 6, y + 5, taglabel)
     bw = int(tw(mark, F(SANS_B, 8))) + 10
-    badge(x + w - bw - 6, y + 5, mark)
+    badge(x + w - bw - 6, y + sh - 13, mark)
     cx = x + 10
     cw = w - 20
     ky = y + sh + 6
     kf = shrink(kicker, F(SANS_B, 8), cw)
     d.text((cx, ky), kicker, font=kf, fill=RED)
-    hy = ky + 12
+    hy = ky + 14
     hf, hlines = fit_block(headline, F(SERIF_B, 14), cw, 2)
     for ln in hlines:
         d.text((cx, hy), ln, font=hf, fill=INK)
         hy += 16
-    by = hy + 2
+    sy = hy + 2
+    sf2 = shrink(stat, F(SANS_B, 9), cw)
+    d.text((cx, sy), stat, font=sf2, fill=INK)
+    by = sy + 13
     bf, blines = fit_block(body, F(SANS, 9), cw, 2)
     for ln in blines:
         d.text((cx, by + 1), ln, font=bf, fill=(50, 58, 68))
@@ -376,59 +402,48 @@ for i, (big, small) in enumerate(stats):
     if i:
         d.line([bx, 120, bx, 148], fill=(70, 100, 130))
 
-# region chips
-chips = ["EUROPE & RUSSIA 14", "MIDDLE EAST 6", "AFRICA 3", "EAST ASIA 3", "SOUTH ASIA 3",
-         "SE ASIA 3", "N. AMERICA 3", "LATIN AMERICA 3", "OCEANIA 2", "CENTRAL ASIA 1",
-         "S. ATLANTIC 1", "ORBIT 1"]
-cf = F(SANS_B, 9)
-cx = 12
-for chip in chips:
-    cw2 = int(tw(chip, cf)) + 12
-    d.rounded_rectangle([cx, 160, cx + cw2, 178], 4, fill=(233, 226, 204), outline=CARD_LINE)
-    d.text((cx + 6, 164), chip, font=cf, fill=NAVY)
-    cx += cw2 + 5
-
-# timeline
-d.rectangle([12, 184, 112, 202], fill=RED)
-d.text((19, 188), "SAT IN UTC", font=F(SANS_B, 9), fill=WHITE)
+# timeline (region chips dropped: kevin #1 has none, and the room goes to
+# taller picture cards; the masthead still states the 12 regions)
+d.rectangle([12, 160, 112, 178], fill=RED)
+d.text((19, 164), "SAT IN UTC", font=F(SANS_B, 9), fill=WHITE)
 tl = ("05:30 Kunar blast · 08:00 Taiwan polls shut · 09:30 Victoria concedes · 13:15 Kamchatka M6.7 · "
       "13:30 Macy's parade · 16:20 Taiwan count done · 17:30 LA quake · 20:00 Libertadores final")
 tlf = shrink(tl, F(SANS, 10), 884)
-d.text((120, 188), tl, font=tlf, fill=INK)
+d.text((120, 164), tl, font=tlf, fill=INK)
 
 # ------------------------------------------------------------------ hero: Taiwan
-hx, hy, hw, hh = 12, 208, 556, 168
+hx, hy, hw, hh = 12, 184, 556, 160
 d.rounded_rectangle([hx, hy, hx + hw, hy + hh], 5, fill=CARD_BG, outline=CARD_LINE, width=1)
 SCENES["taipei"](hx + 1, hy + 1, hw - 2, 52)
 d.line([hx, hy + 53, hx + hw, hy + 53], fill=CARD_LINE)
 numchip(hx + 6, hy + 5, 1)
 badge(hx + hw - int(tw("CONFIRMED", F(SANS_B, 8))) - 16, hy + 5, "CONFIRMED")
-d.text((hx + 10, hy + 59), "TAIPEI · EAST ASIA · ELECTION", font=F(SANS_B, 9), fill=RED)
+d.text((hx + 10, hy + 57), "TAIPEI · EAST ASIA · ELECTION", font=F(SANS_B, 9), fill=RED)
 htf = F(SERIF_B, 20)
-d.text((hx + 10, hy + 74), "KMT keeps Taipei and 11 posts", font=htf, fill=INK)
+d.text((hx + 10, hy + 71), "KMT keeps Taipei and 11 posts; DPP doubles to 10", font=htf, fill=INK)
 hbody = ("Chiang Wan-an is re-elected mayor with 53.7% of the vote; Shen concedes on 45.7%. "
          "The DPP takes Taichung after eight years of KMT rule, and voters back dropping the "
          "nuclear-free policy, 61.9% yes.")
 hbf = F(SANS, 10)
 for j, ln in enumerate(wrap(hbody, hbf, hw - 20)[:2]):
-    d.text((hx + 10, hy + 98 + j * 13), ln, font=hbf, fill=(50, 58, 68))
+    d.text((hx + 10, hy + 94 + j * 13), ln, font=hbf, fill=(50, 58, 68))
 # vote bars: Chiang 53.7% vs Shen 45.7%
-vby = hy + 130
+vby = hy + 124
 d.text((hx + 10, vby - 1), "CHIANG · KMT — 53.7%", font=F(SANS_B, 8), fill=INK)
 d.rectangle([hx + 150, vby, hx + 150 + 120, vby + 8], fill=TEAL)
 d.text((hx + 290, vby - 1), "SHEN · DPP — 45.7%", font=F(SANS_B, 8), fill=INK)
 d.rectangle([hx + 420, vby, hx + 420 + 102, vby + 8], fill=GREEN)
 # seat bar: 22 posts
-bx, by = hx + 10, hy + 144
+bx, by = hx + 10, hy + 137
 for i in range(22):
     fill = TEAL if i < 11 else (GREEN if i < 21 else (150, 150, 150))
     d.rectangle([bx + i * 13, by, bx + i * 13 + 10, by + 9], fill=fill)
-d.text((bx + 22 * 13 + 8, by - 1), "22 POSTS: KMT 11 · DPP 10 · IND. 1", font=F(SANS_B, 8), fill=INK)
-d.text((hx + 10, hy + 158), "≈08:00 UTC · CEC TALLY · CNA · AP — UNOFFICIAL COUNT", font=F(SANS_B, 8), fill=NAVY)
+d.text((bx + 22 * 13 + 8, by - 1), "22 POSTS: KMT 11 · DPP 10 (5 IN 2022) · IND. 1", font=F(SANS_B, 8), fill=INK)
+d.text((hx + 10, hy + 148), "≈08:00 UTC · CEC TALLY · CNA · AP — UNOFFICIAL COUNT", font=F(SANS_B, 8), fill=NAVY)
 
 
 # ------------------------------------------------------------------ map panel
-mx, my, mw, mh = 576, 208, 436, 168
+mx, my, mw, mh = 576, 184, 436, 160
 d.rounded_rectangle([mx, my, mx + mw, my + mh], 5, fill=CARD_BG, outline=CARD_LINE)
 d.text((mx + 10, my + 6), "WHERE IT HAPPENED", font=F(SANS_B, 10), fill=NAVY)
 d.text((mx + 150, my + 7), "pins are story numbers · schematic, not to scale",
@@ -489,8 +504,8 @@ NZ = [(167, -45), (170, -42), (174, -40), (177, -38), (175, -37), (173, -41), (1
 for shape in (NA, GREENLAND, SA, EUROPE, AFRICA, ASIA, BORNEO, NEWGUINEA, AUSTRALIA,
               JAPAN, UK, MADAGASCAR, NZ):
     poly(shape)
-PINS = {1: (121, 25), 2: (71, 35), 3: (37, 56), 4: (145, -38), 5: (25, 35), 6: (97, 19),
-        7: (35, 32), 8: (-118, 34), 9: (-74, 41), 10: (150, 72), 11: (-59, -52),
+PINS = {1: (121, 25), 2: (71, 35), 3: (37, 56), 4: (145, -38), 5: (25, 35), 6: (99, 16),
+        7: (35, 32), 8: (-118, 34), 9: (-74, 41), 10: (92, 25), 11: (-59, -52),
         12: (28, -33), 13: (-56, -35)}
 for n, (lon, lat) in PINS.items():
     px, py = proj(lon, lat)
@@ -500,7 +515,7 @@ for n, (lon, lat) in PINS.items():
     f8 = F(SANS_B, 7)
     d.text((px - tw(s, f8) / 2, py - 4), s, font=f8, fill=WHITE)
 legend = ("1 Taipei · 2 Kunar · 3 Moscow · 4 Melbourne · 5 Crete · 6 Moe Bye · 7 Jerusalem · "
-          "8 Los Angeles · 9 New York · 10 Tiangong (orbit) · 11 Falklands · 12 Eastern Cape · "
+          "8 Los Angeles · 9 New York · 10 Magway · 11 Falklands · 12 Eastern Cape · "
           "13 Montevideo")
 lf2 = F(SANS, 8)
 for j, ln in enumerate(wrap(legend, lf2, mw - 20)[:2]):
@@ -509,64 +524,76 @@ for j, ln in enumerate(wrap(legend, lf2, mw - 20)[:2]):
 
 # ------------------------------------------------------------------ picture cards
 CARDS = [
-    (2, "blast", "ASADABAD, KUNAR · SOUTH ASIA · DISASTER",
+    (2, "blast", "SCHOOL BLAST", "ASADABAD, KUNAR · SOUTH ASIA · DISASTER",
      "Blast beside a school kills 10, hurts 110",
+     "10 dead, 110 hurt — most of them children",
      "A mining-explosives store blew up beside a school at 10:00. Most of the 110 hurt are children.",
      "≈05:30 UTC · AP · INTERIOR MINISTRY · AL JAZEERA", "CONFIRMED"),
-    (3, "drone", "MOSCOW · EUROPE · WAR",
+    (3, "drone", "DRONE CLAIM", "MOSCOW · EUROPE · WAR",
      "Russia claims 1,246 drones downed in one night",
+     "1,246 in one night; 460+ aimed at Moscow",
      "Over 460 were aimed at Moscow, the ministry says; the claim cannot be checked.",
      "≈05:00 UTC · REUTERS · DEFENCE MINISTRY", "CLAIM"),
-    (4, "vote", "MELBOURNE · OCEANIA · ELECTION",
+    (4, "vote", "LABOR OUT", "MELBOURNE · OCEANIA · ELECTION",
      "Victoria ends 12 years of Labor rule",
+     "12 years of Labor rule end",
      "The Coalition wins a landslide; Carroll concedes and loses his own seat. Wilson, 36, is the youngest premier.",
      "≈09:30 UTC · ABC · AAP · GUARDIAN", "CONFIRMED"),
-    (5, "boat", "CRETE · EUROPE · MIGRATION",
+    (5, "boat", "SEA RESCUES", "CRETE · EUROPE · MIGRATION",
      "About 1,000 migrants reach Crete in a day",
+     "About 1,000 landed in a day",
      "A dozen coast-guard operations bring about 1,000 ashore; two die and 41 are rescued off Gavdos.",
      "Sat · REUTERS · AP · COAST GUARD", "CONFIRMED"),
-    (6, "wedding", "MOE BYE · SE ASIA · WAR",
+    (6, "wedding", "WEDDING HIT", "MOE BYE · SE ASIA · WAR",
      "Air strike hits a Myanmar wedding: 21 dead",
+     "21 dead, incl. 5 children",
      "Army aircraft bomb a wedding house; five children among the 21 dead. A second bomb falls.",
      "≈12:00 UTC · AFP · AL JAZEERA", "REPORTED"),
-    (7, "offer", "JERUSALEM · MIDDLE EAST · POLITICS",
+    (7, "offer", "UNITY OFFER", "JERUSALEM · MIDDLE EAST · POLITICS",
      "Netanyahu offers Eisenkot first turn as PM",
+     "Eisenkot sets a 24-hour test",
      "Netanyahu offers a rotation with his rival first. Eisenkot gives Likud 24 hours to prove it is serious.",
      "≈18:00 UTC · TIMES OF ISRAEL · REUTERS", "CONFIRMED"),
-    (8, "quake", "LOS ANGELES · N. AMERICA · QUAKE",
+    (8, "quake", "M5.0 QUAKE", "LOS ANGELES · N. AMERICA · QUAKE",
      "M5.0 quake rattles Los Angeles; no injuries",
+     "M5.0 — strongest there in 12 years",
      "Offshore at Manhattan Beach at 9:30am; the strongest there in 12 years, USGS says. 40+ aftershocks.",
      "≈17:30 UTC · USGS · NBC · CBS LA", "CONFIRMED"),
-    (9, "parade", "NEW YORK · N. AMERICA · CULTURE",
+    (9, "parade", "100TH PARADE", "NEW YORK · N. AMERICA · CULTURE",
      "Macy's 100th parade marches, two days late",
+     "100 balloons, 1,000 clowns, 2 days late",
      "Its first weather postponement ever, forced by a storm. 100 balloons and 1,000 clowns step off at 8:30am.",
      "≈13:30 UTC · AP · CBS NEW YORK · CNN", "CONFIRMED"),
-    (10, "station", "TIANGONG · ORBIT · SCIENCE",
-     "China's space station crews hand over",
-     "Crews hold their handover ceremony; Zeeshan Ali, the first foreign guest, heads home.",
-     "Sat · CMSA VIA XINHUA", "OFFICIAL"),
-    (11, "scales", "HAMBURG · S. ATLANTIC · LAW",
+    (10, "magway", "30+ DEAD", "SINBAUNGWE, MAGWAY · SE ASIA · WAR",
+     "Myanmar airstrike on school kills at least 30",
+     "30+ dead, incl. children, reported Sat",
+     "Four 500-pound bombs hit a school and monastery in Sinbaungwe; an infant and children among the dead.",
+     "FIRST REPORTED SAT 12:56 UTC · REUTERS · NUG", "REPORTED"),
+    (11, "scales", "SEA COURT", "HAMBURG · S. ATLANTIC · LAW",
      "Sea court rejects Argentina bid to halt Falklands oil",
+     "Tribunal votes 18–3",
      "The tribunal votes 18–3: it cannot rule where sovereignty is undecided. Sea Lion oil stays open.",
      "Sat · REUTERS · ITLOS", "OFFICIAL"),
-    (12, "funeral", "EASTERN CAPE · AFRICA · MEMORIAL",
+    (12, "funeral", "STATE FUNERAL", "EASTERN CAPE · AFRICA · MEMORIAL",
      "South Africa buries Mlambo-Ngcuka",
+     "Dead at 71; first woman in the post",
      "State funeral for the first woman deputy president, dead at 71. Ramaphosa gives the eulogy at eXesi.",
      "≈08:00 UTC · SA NEWS · PRESIDENCY", "OFFICIAL"),
-    (13, "trophy", "MONTEVIDEO · LATIN AMERICA · SPORT",
+    (13, "trophy", "FINAL", "MONTEVIDEO · LATIN AMERICA · SPORT",
      "Palmeiras beat Estudiantes 1–0",
+     "Sosa's 52nd-minute header",
      "Sosa's 52nd-minute header settles the final; a fourth title for Palmeiras, before 60,000.",
      "≈20:00 UTC · CONMEBOL · FIFA.COM", "CONFIRMED"),
 ]
 for i, c in enumerate(CARDS):
     row, col = divmod(i, 4)
-    card(12 + col * 252, 382 + row * 144, 244, 142, *c)
+    card(12 + col * 252, 350 + row * 160, 244, 158, *c)
 
 # ------------------------------------------------------------------ briefs
-d.text((12, 816), "ALSO ON SATURDAY 28 NOVEMBER", font=F(SANS_B, 12), fill=INK)
-d.text((244, 818), "— 30 more dated stories, every one with its source", font=F(SANS, 10),
+d.text((12, 834), "ALSO ON SATURDAY 28 NOVEMBER", font=F(SANS_B, 12), fill=INK)
+d.text((244, 836), "— 30 more dated stories, every one with its source", font=F(SANS, 10),
        fill=(110, 90, 60))
-d.line([12, 832, 1012, 832], fill=RED, width=2)
+d.line([12, 850, 1012, 850], fill=RED, width=2)
 
 briefs = [
     "Nizhyn: Russian strike kills 7, hurts 7; rescue ends (SES)",
@@ -587,7 +614,7 @@ briefs = [
     "Mrauk-U: market strike kills 9, Yonhap tally says (Yonhap)",
     "Kazakhstan: cyclone brings heavy snow to the north (Kazhydromet)",
     "Sarawak: nominations close for the state election (Bernama)",
-    "US: Small Business Saturday shopping day (SBA)",
+    "Tiangong: China station crews hand over; first foreign guest heads home (CMSA/Xinhua)",
     "New Delhi: WHO urges faster action on measles (WHO)",
     "Bhopal: India's women win the hockey title (Hockey India)",
     "Tokyo: Malinin wins the NHK Trophy (AP)",
@@ -607,30 +634,29 @@ for i, b in enumerate(briefs):
     col = i // 10
     row = i % 10
     x = cols_x[col]
-    y = 840 + row * 11
+    y = 856 + row * 11
     d.text((x, y), str(n), font=F(SANS_B, 9), fill=RED)
     bf3 = shrink(b, F(SANS, 9), col_w - 24)
     d.text((x + 24, y), b, font=bf3, fill=INK)
 
 # ------------------------------------------------------------------ date check
-fy = 950
+fy = 968
 d.rounded_rectangle([12, fy, 1012, 1020], 5, fill=(253, 248, 235), outline=RED, width=2)
 d.rectangle([12, fy, 86, 1020], fill=RED)
 for j, word in enumerate(["DATE", "CHECK"]):
     wf = F(SANS_B, 13)
-    d.text((12 + (74 - tw(word, wf)) / 2, fy + 20 + j * 17), word, font=wf, fill=WHITE)
+    d.text((12 + (74 - tw(word, wf)) / 2, fy + 12 + j * 17), word, font=wf, fill=WHITE)
 dc = [
     "Every story here happened, or was first reported, on Saturday 28 November 2026, in some time zone.",
-    "Left out on purpose, as other days' news: Spain's snap election and the OPEC+ meeting (Sun 29) · the Davis Cup final and the Qatar Grand Prix (Sun 29) · the Magway school strike and the Peru helicopter crash (Thu 26) · Uganda's Ebola trial, Kenya's cult verdict and the MSF Gaza strike (Fri 27).",
-    "24 FIELDS: election · disaster · war · law · politics · memorial · culture · sport · migration · quake · space · health · business · protest · energy · technology · obituary · diplomacy · weather · shipping · security · referendum · transport · defence. Badges: CONFIRMED = an official count or several outlets · REPORTED = witnesses or one outlet · CLAIM = one side's word · OFFICIAL = an authority's own word. Sources (28 Nov reports): AP, AFP, Reuters, USGS, CEC, ITLOS, ABC, Times of Israel, Saab, Adobe, ANIE, UKMTO, SES Ukraine, CMSA/Xinhua, SA Presidency, CONMEBOL, F1, NZ Herald, Cricinfo, BusinessDay. All art drawn; no photographs.",
+    "Left out on purpose — Sun 29: Spain's snap election, OPEC+ meeting, Davis Cup final, Qatar GP · Thu 26: Peru helicopter crash · Fri 27: Uganda Ebola trial, Kenya cult verdict, MSF Gaza strike.",
+    "24 FIELDS: election · disaster · war · law · politics · memorial · culture · sport · migration · quake · space · health · business · protest · energy · tech · obituary · diplomacy · weather · shipping · security · referendum · transport · defence. Badges: CONFIRMED = several outlets · REPORTED = one outlet · CLAIM = one side's word · OFFICIAL = an authority's own word. All art drawn; no photographs.",
 ]
-dy = fy + 6
+dy = fy + 5
 for para in dc:
-    pf = F(SANS, 9)
+    pf = F(SANS, 8)
     for ln in wrap(para, pf, 906):
         d.text((96, dy), ln, font=pf, fill=INK)
-        dy += 11
-    dy += 1
+        dy += 10
 
 out_dir = os.path.dirname(os.path.abspath(__file__))
 img.save(os.path.join(out_dir, "entry.png"), optimize=True)
